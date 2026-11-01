@@ -57,7 +57,6 @@ agent:
     # 未保存个人设置时使用的沙箱默认值；用户可在聊天界面修改。
     # 个人设置保存在 <data-dir>/users/<userId>/settings.properties，并覆盖此默认值。
     enabled: "${AGENT_SANDBOX_ENABLED:false}"
-  tools:
   # 工具集由会话能力模式控制：经济、标准、超级。
   modes:
     # 模型名称须与下方 models[].name 一致；未配置或名称不存在时使用默认模型。
@@ -67,6 +66,7 @@ agent:
       model: "${AGENT_STANDARD_MODEL:mimo-v2.6-flash}"
     super:
       model: "${AGENT_SUPER_MODEL:mimo-v2.6-pro}"
+  tools:
     web:
       # 内网部署可设为 false，一次禁用 websearch、codesearch 和 webfetch。
       enabled: "${AGENT_WEB_TOOLS_ENABLED:false}"
@@ -76,16 +76,16 @@ agent:
       webfetch-enabled: "${AGENT_WEBFETCH_ENABLED:true}"
     optional:
       # 先缩小默认工具面；需要时可单独开启。bash 三项通常应一起开启。
-      render-echart-enabled: "${AGENT_RENDER_ECHART_ENABLED:false}"
-      render-antv-chart-enabled: "${AGENT_RENDER_ANTV_CHART_ENABLED:false}"
-      bash-start-enabled: "${AGENT_BASH_START_ENABLED:false}"
-      bash-wait-enabled: "${AGENT_BASH_WAIT_ENABLED:false}"
-      bash-stop-enabled: "${AGENT_BASH_STOP_ENABLED:false}"
-      lsp-enabled: "${AGENT_LSP_TOOL_ENABLED:false}"
-      todowrite-enabled: "${AGENT_TODOWRITE_ENABLED:false}"
-      todoread-enabled: "${AGENT_TODOREAD_ENABLED:false}"
-      task-enabled: "${AGENT_TASK_TOOL_ENABLED:false}"
-      now-enabled: "${AGENT_NOW_TOOL_ENABLED:false}"
+      render-echart-enabled: "${AGENT_RENDER_ECHART_ENABLED:true}"
+      render-antv-chart-enabled: "${AGENT_RENDER_ANTV_CHART_ENABLED:true}"
+      bash-start-enabled: "${AGENT_BASH_START_ENABLED:true}"
+      bash-wait-enabled: "${AGENT_BASH_WAIT_ENABLED:true}"
+      bash-stop-enabled: "${AGENT_BASH_STOP_ENABLED:true}"
+      lsp-enabled: "${AGENT_LSP_TOOL_ENABLED:true}"
+      todowrite-enabled: "${AGENT_TODOWRITE_ENABLED:true}"
+      todoread-enabled: "${AGENT_TODOREAD_ENABLED:true}"
+      task-enabled: "${AGENT_TASK_TOOL_ENABLED:true}"
+      now-enabled: "${AGENT_NOW_TOOL_ENABLED:true}"
 
   # 主 Agent 的系统提示词。
   system-prompt: |
@@ -146,7 +146,7 @@ agent:
       # 重试的基础等待时间，单位为毫秒；实际等待按指数退避并加入随机抖动。
       initial-delay-ms: 1000
     #    api-url: "${AGENT_API_URL:https://api.deepseek.com}"
-    #    api-key: "${AGENT_API_KEY:sk-216497bffef942c09b250555bb4ac5ac}"
+    #    api-key: "${AGENT_API_KEY:}"
     #    provider: "${AGENT_PROVIDER:openai}"
     #    # 模型声明的上下文窗口大小，单位为 Token，供压缩器计算预算。
     #    context-length: 1000000
@@ -158,7 +158,7 @@ agent:
     #        model: "deepseek-v4-pro"
     #
     api-url: "${AGENT_API_URL:https://api.xiaomimimo.com/}"
-    api-key: "${AGENT_API_KEY:sk-cig9xy7xloij1x8y68qywdo358forx0aj6296y37cew2mkft}"
+    api-key: "${AGENT_API_KEY:}"
     provider: "${AGENT_PROVIDER:openai}"
     # 模型声明的上下文窗口大小，单位为 Token，供压缩器计算预算。
     # 列表中的模型默认继承此值，也可在各条目中单独设置 context-length。
