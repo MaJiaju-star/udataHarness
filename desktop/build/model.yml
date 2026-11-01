@@ -1,0 +1,12 @@
+# Desktop builds intentionally ship no model endpoint or credentials.
+# Add your personal model in Settings after opening the app.
+agent:
+  model:
+    default: ""
+    model: ""
+    api-key: ""
+  sandbox:
+    enabled: true
+  context:
+    compaction:
+      mode: cache-aligned

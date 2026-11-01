@@ -1,0 +1,68 @@
+.desktop-layout {
+    display: grid;
+    grid-template-rows: env(titlebar-area-height, 40px) minmax(0, 1fr);
+    height: 100%;
+    width: 100%;
+    background: var(--surface-3);
+}
+.desktop-titlebar {
+    position: relative;
+    z-index: 4000;
+    height: env(titlebar-area-height, 40px);
+    background: var(--surface-3);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-default);
+    user-select: none;
+    -webkit-app-region: drag;
+    app-region: drag;
+}
+.desktop-titlebar-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: env(titlebar-area-width, calc(100% - 144px));
+    height: 100%;
+    padding: 0 16px 0 14px;
+}
+.desktop-titlebar-brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+.desktop-titlebar-brand > span {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    color: var(--surface-1);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 750;
+}
+.desktop-titlebar-brand b { font-size: 12px; font-weight: 600; letter-spacing: .1px; }
+.desktop-titlebar-menus { display: flex; align-items: center; gap: 2px; -webkit-app-region: no-drag; app-region: no-drag; }
+.desktop-titlebar-menus > button {
+    display: grid;
+    place-items: center;
+    height: min(30px, calc(env(titlebar-area-height, 40px) - 8px));
+    min-width: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 12px;
+    cursor: default;
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+}
+.desktop-titlebar-menus > button:hover, .desktop-titlebar-menus > button.active {
+    color: var(--text-primary);
+    background: var(--border-default);
+}
+.desktop-titlebar-menus > button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.desktop-titlebar-space { flex: 1; min-width: 12px; height: 100%; }
+.desktop-titlebar-caption { color: var(--text-subtle); font-size: 11px; white-space: nowrap; }
+.desktop-titlebar-error { color: var(--danger); font-size: 11px; }
+.desktop-content { min-height: 0; min-width: 0; overflow: hidden; }
+.desktop-layout .modal-backdrop { top: env(titlebar-area-height, 40px); }
+.desktop-layout .desktop-service-banner { top: calc(env(titlebar-area-height, 40px) + 12px); }
+@media (max-width: 1000px) { .desktop-titlebar-caption { display: none; } }

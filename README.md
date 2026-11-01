@@ -1,5 +1,7 @@
 # UData Harness
 
+Windows 桌面版的构建、安装与使用见 [Desktop 说明](desktop/README.md)。桌面版复用现有前后端，内置 Java，并提供初始化引导、原生目录选择、托盘、系统通知与本机服务管理。
+
 基于 Solon Web、Solon AI `HarnessEngine` 的轻量 Web 编码智能体，参考
 SolonCode、Solon Harness 和 `D:\code\dev-agent` 实现。
 

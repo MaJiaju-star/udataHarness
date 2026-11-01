@@ -15,5 +15,10 @@
 /idea-plugin/build/
 /idea-plugin/.kotlin/
 /output/
+/desktop/node_modules/
+/desktop/resources/
+/desktop/release/
+/desktop/build/icon.ico
+/desktop/build/icon.png
 /scripts/
 /.tmp/

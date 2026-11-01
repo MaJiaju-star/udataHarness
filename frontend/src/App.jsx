@@ -10,7 +10,8 @@ import GlobalSearchDialog from "./GlobalSearchDialog.jsx";
 import ThemePicker from "./ThemePicker.jsx";
 import ProjectInstructionsStatus from "./ProjectInstructionsStatus.jsx";
 import {useWorkspaceStore} from "./workspaceStore.js";
-import {callIdea, isIdea, initialUserId, initialWorkspaceId} from "./host.js";
+import {callIdea, isIdea, isDesktop, desktop, initialUserId, initialWorkspaceId} from "./host.js";
+import DesktopSetup from "./DesktopSetup.jsx";
 import IdeaToolbar from "./IdeaToolbar.jsx";
 import SessionHistory from "./SessionHistory.jsx";
 import ContextPanel from "./ContextPanel.jsx";
@@ -794,6 +795,18 @@ function reduceAssistantEvent(message, event) {
 }
 
 function App() {
+    const [desktopSetupOpen, setDesktopSetupOpen] = useState(() => isDesktop && localStorage.getItem("udataDesktopSetup:v1") !== "done");
+    const closeDesktopSetup = useCallback(() => setDesktopSetupOpen(false), []);
+    const [desktopServiceError, setDesktopServiceError] = useState("");
+    useEffect(() => {
+        if (!isDesktop) return;
+        return desktop.onStatus(status => setDesktopServiceError(status.error ? status.message : ""));
+    }, []);
+    const desktopActions = useRef(null);
+    useEffect(() => {
+        if (!isDesktop) return;
+        return desktop.onAction(action => desktopActions.current?.(action));
+    }, []);
     const {confirm: confirmAction, prompt: promptAction, dialog: pageDialog} = usePageDialog();
     const [historyOpen, setHistoryOpen] = useState(false);
     const [userId, setUserId] = useState(() => initialUserId || localStorage.getItem("udataHarnessUserId") || "");
@@ -1144,8 +1157,9 @@ function App() {
     async function registerWorkspace(path) {
         if (running || pendingPrompts.length > 0) throw new Error("请先等待或取消当前会话的待发送消息");
         if (hasDirtyFiles() && !await confirmAction("当前有未保存文件，打开新工作区将放弃这些修改。继续吗？")) return;
-        const registered = await api("/api/workspaces", {method: "POST", body: toForm({path, activate: false})});
+        const registered = await api("/api/workspaces", {method: "POST", body: toForm({path, activate: isDesktop})});
         await reloadWorkspace(registered.workspaceId);
+        return registered;
     }
 
     async function reloadWorkspace(selectedWorkspaceId) {
@@ -1263,10 +1277,14 @@ function App() {
                 signal: controller.signal
             });
             if (!response.ok || !response.body) throw new Error(await response.text() || "流式连接不可用");
-            let failed = false;
+            let failed = false, desktopNotified = false;
             await readEventStream(response.body, event => {
                 conversationTimer.event(body.sessionId, event);
                 if (event.type === "error") failed = true;
+                if (isDesktop && !desktopNotified && ["done", "run_end", "error", "hitl"].includes(event.type)) {
+                    desktopNotified = true;
+                    desktop.notify(event.type === "hitl" ? "任务正在等待你的审批。" : failed ? "任务执行失败，请打开工作台查看。" : "本轮任务已结束，打开工作台查看结果。").catch(() => {});
+                }
                 batcher.push(event);
             });
             return failed;
@@ -1473,11 +1491,28 @@ function App() {
         setWorkspaceId("");
     }
 
+    desktopActions.current = action => {
+        if (action === "open-project") { window.location.hash = ""; setPage("workspace"); setWorkspacePickerOpen(true); }
+        if (action === "settings") { window.location.hash = "#/admin"; setPage("admin"); }
+        if (action === "setup") setDesktopSetupOpen(true);
+    };
+    const desktopSetup = isDesktop && desktopSetupOpen && <DesktopSetup api={api} notify={notify}
+        onRegister={registerWorkspace} onChanged={async () => {
+            const fresh = await api("/api/meta"); setMeta(fresh);
+            setSelectedModel(value => (fresh.models || []).some(row => row.name === value) ? value : fresh.defaultModel || "");
+        }} onClose={closeDesktopSetup}/>;
+
     if (!userId) return <UserGate onSubmit={changeUser}/>;
+    const desktopServiceBanner = desktopServiceError && <div className="desktop-service-banner" role="alert">
+        <span>{desktopServiceError}</span><button onClick={() => desktop.openLogs().catch(error => notify(error.message))}>查看日志</button>
+        <button onClick={() => desktop.retry().catch(error => notify(error.message))}>重新启动服务</button>
+    </div>;
 
     if (page === "admin") {
         return <>
             {pageDialog}
+            {desktopSetup}
+            {desktopServiceBanner}
             <AdminShell api={api} notify={notify} userId={userId} workspace={meta?.workspace}
                         onModelsChanged={async () => {
                             const fresh = await api("/api/meta"); setMeta(fresh);
@@ -1504,6 +1539,8 @@ function App() {
         <div className={`app-shell workbench pane-${mobilePane} ${isIdea ? "idea-shell" : ""} ${sidebarOpen ? "" : "sidebar-collapsed"} ${mobile ? "mobile-shell" : ""}`}
              style={{"--left-width": `${leftWidth}px`, "--editor-width": `${editorWidth}px`}}>
             {pageDialog}
+            {desktopSetup}
+            {desktopServiceBanner}
             {historyOpen && <SessionHistory key={`${userId}:${workspaceId}`} sessions={sessions} current={current} running={running}
                 title={isIdea ? "切换会话" : "历史会话"}
                 onClose={() => setHistoryOpen(false)}
@@ -1769,9 +1806,9 @@ function Sidebar({open, view, setView, sessions, current, userId, workspace, api
             <div className="sidebar-footer">
                 <ThemePicker expanded={open}/>
                 <button className="sidebar-tool" onClick={onOpenAdmin} title="后台管理"><Settings2 size={17}/>{open && <span>后台管理</span>}</button>
-                <button className="profile-card" onClick={onChangeUser} title="切换用户">
+                <button className="profile-card" onClick={isDesktop ? onOpenAdmin : onChangeUser} title={isDesktop ? "本地用户设置" : "切换用户"}>
                     <span className="avatar">{userId.slice(0, 1).toUpperCase()}</span>
-                    {open && <span className="profile-copy"><b>{userId}</b><small>切换用户</small></span>}
+                    {open && <span className="profile-copy"><b>{isDesktop ? "本地工作台" : userId}</b><small>{isDesktop ? "个人设置" : "切换用户"}</small></span>}
                 </button>
             </div>
         </aside>
@@ -3460,6 +3497,7 @@ function ResizeHandle({axis, onResize, onReset}) {
 }
 
 function WorkspacePicker({api, workspaces, activeWorkspace, onActivate, onRegister, onClose}) {
+    const [nativeError, setNativeError] = useState("");
     const [entries, setEntries] = useState([]);
     const [path, setPath] = useState("");
     const [history, setHistory] = useState([]);
@@ -3508,6 +3546,10 @@ function WorkspacePicker({api, workspaces, activeWorkspace, onActivate, onRegist
         <section className="workspace-picker" role="dialog" aria-modal="true" aria-labelledby="workspace-picker-title">
             <header><div><span className="eyebrow">LOCAL WORKSPACE</span><h2 id="workspace-picker-title">打开本地目录</h2></div>
                 <button className="icon-button" onClick={onClose} aria-label="关闭"><X size={18}/></button></header>
+            {isDesktop && <div className="recent-workspaces"><button onClick={async () => {
+                try { setNativeError(""); const selected = await desktop.chooseDirectory(); if (selected) await onRegister(selected); }
+                catch (error) { setNativeError(error.message); }
+            }}><FolderOpen size={17}/>使用系统目录选择器</button>{nativeError && <p role="alert">{nativeError}</p>}</div>}
             {workspaces.length > 0 && <div className="recent-workspaces">
                 <span>最近使用</span>
                 {workspaces.map(item => <button key={item.workspaceId} className={item.workspaceId === activeWorkspace?.workspaceId ? "active" : ""}

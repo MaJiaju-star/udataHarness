@@ -1,7 +1,9 @@
 // Native methods exist only in the trusted JCEF page owned by the plugin.
 const parameters = new URLSearchParams(window.location.search);
 export const isIdea = parameters.get("host") === "idea";
-export const initialUserId = parameters.get("userId") || "";
+export const isDesktop = Boolean(window.udataDesktop);
+export const desktop = isDesktop ? window.udataDesktop : null;
+export const initialUserId = isDesktop ? "local" : parameters.get("userId") || "";
 export const initialWorkspaceId = parameters.get("workspaceId") || "";
 
 export function callIdea(method, params = {}) {

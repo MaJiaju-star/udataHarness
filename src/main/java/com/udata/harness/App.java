@@ -11,5 +11,6 @@ public class App {
     public static void main(String[] args) {
         ShellBootstrap.configureDefaultShell();
         Solon.start(App.class, args);
+        DesktopLifecycle.watchParent();
     }
 }
