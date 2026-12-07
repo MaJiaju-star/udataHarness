@@ -366,6 +366,7 @@ public final class BoundedReadTool extends AbsTalent {
         try (InputStream input = new BufferedInputStream(Files.newInputStream(path))) {
             int value;
             while ((value = input.read()) != -1) {
+                com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
                 sawByte = true;
                 if (value == '\r') {
                     lines++;
@@ -509,6 +510,7 @@ public final class BoundedReadTool extends AbsTalent {
         try (PushbackReader reader = new PushbackReader(Files.newBufferedReader(target, StandardCharsets.UTF_8), 1)) {
             //1. 按物理行跳过正文，同时记录精确 UTF-16 位置，兼容 CRLF、LF 和 CR。
             while (line < offset) {
+                com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
                 int value = reader.read();
                 if (value == -1) return "错误：快照起始物理行 (" + offset + ") 已超出快照范围。";
                 position++;
@@ -698,11 +700,13 @@ public final class BoundedReadTool extends AbsTalent {
      * @throws IOException 读取过程中发生 I/O 错误
      */
     private static Line readLine(PushbackReader reader, boolean firstLine) throws IOException {
+        com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
         StringBuilder text = new StringBuilder();
         boolean seen = false;
         boolean truncated = false;
         int value;
         while ((value = reader.read()) != -1) {
+            com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
             seen = true;
             if (value == '\n') {
                 break;

@@ -67,6 +67,14 @@ agent:
     super:
       model: "${AGENT_SUPER_MODEL:mimo-v2.6-pro}"
   tools:
+    parallel:
+      # Only registered built-in read/ls/glob/grep calls run concurrently; writes/unknown tools are barriers.
+      enabled: "${AGENT_PARALLEL_TOOLS_ENABLED:true}"
+      max-per-batch: "${AGENT_PARALLEL_TOOLS_MAX_PER_BATCH:4}"
+      global-workers: "${AGENT_PARALLEL_TOOLS_GLOBAL_WORKERS:16}"
+      queue-capacity: "${AGENT_PARALLEL_TOOLS_QUEUE_CAPACITY:64}"
+      # Includes waiting in the global queue; late results and deferred version updates are discarded.
+      timeout-ms: "${AGENT_PARALLEL_TOOLS_TIMEOUT_MS:60000}"
     web:
       # 内网部署可设为 false，一次禁用 websearch、codesearch 和 webfetch。
       enabled: "${AGENT_WEB_TOOLS_ENABLED:false}"

@@ -40,6 +40,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 验证后端与 React 前端之间的 HITL SSE 事件契约。
  */
 class StreamEventMapperTest {
+    @Test void structuredToolErrorsRemainErrorsWithoutAThrownException() {
+        ChatMessage result = ChatMessage.ofTool(ToolResult.error("read failed"), "read", "read-1", false);
+        ToolCallEndEvent end = new ToolCallEndEvent(new ReActTrace(), "read-1", "read",
+                Collections.emptyMap(), result, true, null, 10);
+        ONode event = ONode.ofJson(StreamEventMapper.map(end));
+        assertEquals("read failed", event.get("error").getString());
+        assertEquals("read-1", event.get("callId").getString());
+    }
+
     @Test
     void exposesReviewDiffButNotInternalFileVersionMetadata() {
         ToolResult result = ToolResult.success("edited");

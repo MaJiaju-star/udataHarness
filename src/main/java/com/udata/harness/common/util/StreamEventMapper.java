@@ -214,6 +214,9 @@ public final class StreamEventMapper {
             }
             if (observation.getError() != null) {
                 event.put("error", observation.getError().getMessage());
+            } else if (observation.isError()) {
+                event.put("error", Utils.isNotEmpty(observation.getText())
+                        ? observation.getText() : "Tool execution failed");
             }
         } else if (agentEvent instanceof ReasonStartEvent) {
             ReasonStartEvent reason = (ReasonStartEvent) agentEvent;

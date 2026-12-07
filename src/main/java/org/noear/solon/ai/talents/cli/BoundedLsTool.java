@@ -489,6 +489,7 @@ public final class BoundedLsTool extends AbsTalent {
                 new SimpleFileVisitor<Path>() {
                     @Override
                     public FileVisitResult preVisitDirectory(Path item, BasicFileAttributes attrs) {
+                        com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
                         if (item.equals(directory)) return FileVisitResult.CONTINUE;
                         if (filtered(workPath, policyRoot, item, showHidden)) return FileVisitResult.SKIP_SUBTREE;
                         return remember(item, true);
@@ -496,6 +497,7 @@ public final class BoundedLsTool extends AbsTalent {
 
                     @Override
                     public FileVisitResult visitFile(Path item, BasicFileAttributes attrs) {
+                        com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
                         if (filtered(workPath, policyRoot, item, showHidden)) return FileVisitResult.CONTINUE;
                         if (attrs.isDirectory() && directory.relativize(item).getNameCount() >= 2) {
                             overview.hasDeeper = true;

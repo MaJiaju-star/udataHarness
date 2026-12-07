@@ -207,12 +207,14 @@ public final class BoundedGrepTool extends AbsTalent {
         Files.walkFileTree(target, new SimpleFileVisitor<Path>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
                 return (!virtualResults && access.hiddenOrDenied(workPath, policyRoot, dir))
                         ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
             }
 
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
                 if (!attrs.isRegularFile() || (!virtualResults && access.hiddenOrDenied(workPath, policyRoot, file))) {
                     return FileVisitResult.CONTINUE;
                 }
@@ -489,10 +491,12 @@ public final class BoundedGrepTool extends AbsTalent {
      * @throws IOException 底层读取出错时抛出
      */
     static Line readLine(PushbackReader reader, boolean first) throws IOException {
+        com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
         StringBuilder text = new StringBuilder();
         boolean seen = false, truncated = false;
         int value;
         while ((value = reader.read()) != -1) {
+            com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
             seen = true;
             if (value == '\n') break;
             if (value == '\r') {

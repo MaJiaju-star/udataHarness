@@ -65,6 +65,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class UserHarnessEngineServiceImpl implements UserHarnessEngineService {
     @Inject private ModelConfigurationService modelConfigurations;
     @Inject private ActiveRunRegistry activeRuns;
+    @Inject private com.udata.harness.common.support.ParallelToolExecution parallelTools;
     private final Map<String, String> modelRevisions = new ConcurrentHashMap<>();
 
     @Override
@@ -94,6 +95,10 @@ public class UserHarnessEngineServiceImpl implements UserHarnessEngineService {
      * 共享的 AntV 图表渲染工具实例，供各用户引擎注册（无状态，可复用）。
      */
     private static final AntVChartTool ANTV_CHART_TOOL = new AntVChartTool();
+
+    private <T extends org.noear.solon.ai.chat.talent.AbsTalent> T parallelReadTool(T talent) {
+        return parallelTools == null ? talent : parallelTools.register(talent);
+    }
 
     /**
      * 会话仓储，用于按用户装配 SessionProvider 与恢复历史消息。
@@ -596,6 +601,7 @@ public class UserHarnessEngineServiceImpl implements UserHarnessEngineService {
                                 "bash_start", "bash_wait", "bash_stop", "websearch", "codesearch", "webfetch"))
                 .disallowedToolsAdd(disabledFileTools(capabilityMode))
                 .extensionAdd((engine, agentName, agentBuilder) -> {
+                    if (parallelTools != null) agentBuilder.defaultInterceptorAdd(parallelTools);
                     agentBuilder.defaultInterceptorAdd(Integer.MIN_VALUE,
                             new com.udata.harness.common.support.GatewaySessionHeaderInterceptor());
                     com.udata.harness.common.support.WorkspaceInstructionsInterceptor instructions =
@@ -625,17 +631,17 @@ public class UserHarnessEngineServiceImpl implements UserHarnessEngineService {
                         }
                         if (terminalTools.contains("read")) {
                             // Talents activate in insertion order; the later read replaces Solon's built-in one.
-                            options.talentAdd(new BoundedReadTool(engine.getTerminalTalent(),
-                                    engine.getWorkspace(), contextStore, fileVersions));
+                            options.talentAdd(parallelReadTool(new BoundedReadTool(engine.getTerminalTalent(),
+                                    engine.getWorkspace(), contextStore, fileVersions)));
                         }
                         if (terminalTools.contains("ls")) {
-                            options.talentAdd(new BoundedLsTool(engine.getTerminalTalent(), engine.getWorkspace()));
+                            options.talentAdd(parallelReadTool(new BoundedLsTool(engine.getTerminalTalent(), engine.getWorkspace())));
                         }
                         if (terminalTools.contains("glob")) {
-                            options.talentAdd(new BoundedGlobTool(engine.getTerminalTalent(), engine.getWorkspace()));
+                            options.talentAdd(parallelReadTool(new BoundedGlobTool(engine.getTerminalTalent(), engine.getWorkspace())));
                         }
                         if (terminalTools.contains("grep")) {
-                            options.talentAdd(new BoundedGrepTool(engine.getTerminalTalent(), engine.getWorkspace(), contextStore));
+                            options.talentAdd(parallelReadTool(new BoundedGrepTool(engine.getTerminalTalent(), engine.getWorkspace(), contextStore)));
                         }
                         if (terminalTools.contains("bash")) {
                             options.talentAdd(new BashCaptureTalent(engine.getTerminalTalent(), contextStore,

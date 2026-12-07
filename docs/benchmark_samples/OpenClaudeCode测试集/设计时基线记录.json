@@ -1,0 +1,25 @@
+{
+  "记录时间UTC": "2026-10-20T12:13:45.307581+00:00",
+  "目标工程": "D:\\code\\claudecode\\Open-ClaudeCode",
+  "GitHEAD": "2980105e5ae5910d50c2e8adfa0ce6b5e4907bcc",
+  "工作区状态": "有未提交修改",
+  "状态记录条数": 817,
+  "说明": "只记录题目关键文件哈希；未冻结完整副本，未安装依赖或运行工程测试。不得以相同HEAD替代相同工作区快照。",
+  "关键文件SHA256": {
+    "AGENTS.md": "599b0de7f1d2d28b7625366c21aa3ce1f57172d2af504a80cf130fee10c6aa42",
+    "package.json": "91054d4258912eade7960c2853dc9a003d3591092389002950b1eac50808b9a2",
+    "tsconfig.loop-tests.json": "80a1b72cd63222c59eece1ab437f7b5e41c775be9dfe4e675fa37ead9fdb4490",
+    "src/entrypoints/cli.tsx": "752361f9693646001076abdd17f7bb94762c067aa4f7cb6324c54c612f544a62",
+    "src/utils/loopBudget.ts": "be5f543f048a07c6dc5d9986a3868d5992c6761e7e0d25d1fe27b1861592e8d4",
+    "src/utils/contextBudget.ts": "5ed2100ccc25280add01486d5e0bec89889389b9343331693b248a5285212c14",
+    "src/utils/contextCompactor.ts": "9c7c6aa57736cb44af8f37533b435e9ab3e43afd2f1f803f231679639cfb2b47",
+    "src/utils/loopEventJsonl.ts": "ea204c7ea1163ea1e93adb7c495af3dfd2ddc9b94d66254e91c6564fe50606a4",
+    "src/utils/loopEvents.ts": "a4e0837d4f22e46bf7bae7a42d8e430c157355a385926d01a7e265fba6987f9e",
+    "src/utils/toolResultStorage.ts": "ed24ce761179bfe053a1713fd8ec620b48a49ed357c1af1703ff95b3cb92d5b0",
+    "src/tools/FileReadTool/FileReadTool.ts": "8404ac0755add0164096c91bc21f7194081b9321f8c3e1583b764d5a0477ac3f",
+    "src/utils/__tests__/loopBudget.test.ts": "8f16c60db9cfb42fe888079ec602b478c7137919cbc01e0bec9a49107c453704",
+    "src/utils/__tests__/contextBudget.test.ts": "0b4f1fc33f93f339fe6e548e5e3ac2cb10aa840add6c16886b81b83710f91658",
+    "src/utils/__tests__/contextCompactor.test.ts": "7b9059054d1cd24779ac535ea39d2531107ce1d6ee70285e4ab175bba9b7b11b",
+    "src/utils/__tests__/loopEventJsonl.test.ts": "fae236af311eb4de97af31e463ee22f9942e43e77a6bd9481909509d24867d6d"
+  }
+}

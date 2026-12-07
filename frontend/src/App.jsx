@@ -34,7 +34,7 @@ import ComposerPopover from "./ComposerPopover.jsx";
 import useConversationTimer, {useConversationElapsed} from "./useConversationTimer.js";
 import {createStreamBatcher, applyMessageBatch} from "./streamBatcher.js";
 import {conversationElapsedText} from "./conversationTimer.js";
-import {findToolStreamIndex} from "./toolStream.js";
+import {findToolStreamIndex, findToolExecutionIndex, completeToolCall} from "./toolStream.js";
 import ReferenceInput from "./ReferenceInput.jsx";
 import {usePageDialog} from "./usePageDialog.jsx";
 import {accumulateTokenUsage, emptyTokenUsage, summarizeAudit, cacheHitRate, firstTokenLatencyText} from "./tokenUsage.js";
@@ -334,24 +334,13 @@ function mergeSubagentTool(tools, activities, event) {
         }
         ensureActivity(callId);
     } else if (subtype === "tool_end") {
-        let index = event.callId
-            ? nextTools.findIndex(tool => tool.callId === event.callId || tool.providerCallId === event.callId)
-            : nextTools.findIndex(tool => tool.running);
+        let index = findToolExecutionIndex(nextTools, event);
         if (index < 0) {
             const tool = {callId: event.callId || uid(), name: event.toolName || "tool"};
             nextTools.push(tool);
             index = nextTools.length - 1;
         }
-        nextTools[index] = {
-            ...nextTools[index],
-            running: false,
-            generating: false,
-            durationMs: event.durationMs,
-            output: event.error || event.content,
-            editDiff: event.editDiff,
-            bashOutput: event.bashOutput,
-            error: Boolean(event.error)
-        };
+        nextTools[index] = completeToolCall(nextTools[index], event);
         ensureActivity(nextTools[index].callId);
     }
     return {tools: nextTools, activities: nextActivities};
@@ -735,12 +724,8 @@ function reduceAssistantEvent(message, event) {
         }
     }
     if (event.type === "tool_end") {
-        const index = next.tools.findIndex(tool => event.callId ? tool.callId === event.callId : tool.running);
-        if (index >= 0) next.tools[index] = {
-            ...next.tools[index], running: false, generating: false, durationMs: event.durationMs,
-            output: event.error || event.content, error: Boolean(event.error),
-            editDiff: event.editDiff, bashOutput: event.bashOutput
-        };
+        const index = findToolExecutionIndex(next.tools, event);
+        if (index >= 0) next.tools[index] = completeToolCall(next.tools[index], event);
         if (index >= 0 && isTodoTool(next.tools[index].name)) {
             ensureTodoActivity(next.tools[index].callId);
             next.todo = mergeTodoTool(next.todo, next.tools[index]);

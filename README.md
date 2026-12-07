@@ -10,6 +10,7 @@ SolonCode、Solon Harness 和 `D:\code\dev-agent` 实现。
 - 按 `userId` 隔离配置，并支持注册、切换后端所在机器的本地工作区；
 - 创建、持久化并继续多轮会话；
 - HarnessAgent 文件、搜索、终端、Skill、Web 与子智能体工具；
+- 同轮独立只读工具并行，默认每批最多 4 个，写操作保持顺序；配置与边界见 [工具并行调用](docs/parallel-tool-calls.md)；
 - SSE 流式思考、正文、工具调用、HITL 审批和最终状态；
 - 原生 HTML/CSS/JavaScript 文件树、搜索与编辑器；
 - 运行时 MCP 配置；

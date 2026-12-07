@@ -208,6 +208,33 @@ class UserHarnessEngineServiceImplTest {
     }
 
     @Test
+    void parallelExecutionIsSharedAcrossModesAndTrustsOnlyReplacementReadTools() throws Exception {
+        UserHarnessEngineServiceImpl service = runnableService();
+        try (com.udata.harness.common.support.ParallelToolExecution scheduler =
+                     new com.udata.harness.common.support.ParallelToolExecution()) {
+            inject(service, "parallelTools", scheduler);
+            for (String mode : Utils.asList("economy", "standard", "super")) {
+                org.noear.solon.ai.harness.HarnessEngine engine = service.get("alice", "default", mode);
+                org.noear.solon.ai.agent.react.ReActOptions options = engine.getMainAgent().getConfig().getDefaultOptions();
+                assertTrue(options.getInterceptors().stream().anyMatch(item -> item.target == scheduler));
+                java.util.Map<String, org.noear.solon.ai.chat.tool.FunctionTool> effective = new java.util.LinkedHashMap<>();
+                for (org.noear.solon.ai.chat.tool.FunctionTool tool : options.getTools()) effective.put(tool.name(), tool);
+                options.getModelOptions().talents().forEach(item -> {
+                    java.util.Collection<org.noear.solon.ai.chat.tool.FunctionTool> tools = item.target.getTools(null);
+                    if (tools != null) for (org.noear.solon.ai.chat.tool.FunctionTool tool : tools) effective.put(tool.name(), tool);
+                });
+                assertTrue(scheduler.allows(effective.get("read")), mode);
+                assertTrue(scheduler.allows(effective.get("ls")), mode);
+                assertEquals(!"economy".equals(mode), scheduler.allows(effective.get("grep")), mode);
+                assertEquals(!"economy".equals(mode), scheduler.allows(effective.get("glob")), mode);
+                for (String name : Utils.asList("write", "edit", "bash", "task", "multitask"))
+                    assertFalse(scheduler.allows(effective.get(name)), name);
+                assertFalse(scheduler.allows(engine.getTerminalTalent().getToolAry("read").iterator().next()));
+            }
+        }
+    }
+
+    @Test
     void persistsSandboxPreferenceForUser() throws Exception {
         UserHarnessEngineServiceImpl service = configuredService();
         inject(service, "dataDir", tempDir.resolve("data").toString());

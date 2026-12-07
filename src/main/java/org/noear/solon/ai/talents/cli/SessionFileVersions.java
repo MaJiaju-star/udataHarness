@@ -58,10 +58,12 @@ public final class SessionFileVersions implements ReActInterceptor {
      */
     void remember(String sessionId, Path file, String version) throws IOException {
         if (sessionId == null || sessionId.isEmpty()) return;
-        State state = sessions.computeIfAbsent(sessionId, ignored -> new State());
         Path path = identity(file);
-        if (version == null) state.observed.remove(path);
-        else state.observed.put(path, version);
+        com.udata.harness.common.support.ParallelToolExecution.commitWhenAccepted(() -> {
+            State state = sessions.computeIfAbsent(sessionId, ignored -> new State());
+            if (version == null) state.observed.remove(path);
+            else state.observed.put(path, version);
+        });
     }
 
     /**

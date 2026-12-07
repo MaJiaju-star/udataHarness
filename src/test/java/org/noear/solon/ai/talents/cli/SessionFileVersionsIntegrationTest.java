@@ -28,6 +28,17 @@ class SessionFileVersionsIntegrationTest {
 
     @Test
     void automaticVersionsSurviveRealToolBatchesWithoutModelHashArguments() throws Throwable {
+        verifyVersions(false);
+    }
+
+    @Test
+    void parallelReadsDoNotRefreshTheFrozenWriteBaselineInTheSameBatch() throws Throwable {
+        verifyVersions(true);
+    }
+
+    private void verifyVersions(boolean parallel) throws Throwable {
+        com.udata.harness.common.support.ParallelToolExecution scheduler =
+                new com.udata.harness.common.support.ParallelToolExecution(4, 4, 8, 5000);
         Path source = workspace.resolve("source.txt");
         Files.write(source, "original".getBytes(StandardCharsets.UTF_8));
         AtomicInteger requests = new AtomicInteger();
@@ -51,10 +62,12 @@ class SessionFileVersionsIntegrationTest {
                 String calls;
                 if (step == 0) {
                     calls = call("read", "{\"file_path\":\"source.txt\"}");
+                    if (parallel) calls += "," + call("read", "{\"file_path\":\"source.txt\"}");
                 } else if (step == 1) {
                     assertTrue(body.contains("original"));
                     Files.write(source, "external".getBytes(StandardCharsets.UTF_8));
                     calls = call("read", "{\"file_path\":\"source.txt\"}") + ","
+                            + (parallel ? call("read", "{\"file_path\":\"source.txt\"}") + "," : "")
                             + call("write", "{\"file_path\":\"source.txt\",\"content\":\"blind overwrite\"}");
                 } else if (step == 2) {
                     assertTrue(body.contains("版本冲突"));
@@ -100,12 +113,14 @@ class SessionFileVersionsIntegrationTest {
                     .modelAdd(config).defaultModel("local-stub").modelRetries(1).maxTurns(8)
                     .extensionAdd((owner, agentName, builder) -> {
                         builder.modelOptions(options -> {
-                            options.talentAdd(new BoundedReadTool(owner.getTerminalTalent(),
-                                    owner.getWorkspace(), null, versions));
+                            BoundedReadTool readTool = new BoundedReadTool(owner.getTerminalTalent(),
+                                    owner.getWorkspace(), null, versions);
+                            options.talentAdd(parallel ? scheduler.register(readTool) : readTool);
                             options.talentAdd(new SafeMutationTalent(owner.getTerminalTalent(),
                                     owner.getWorkspace(), true, true, versions));
                         });
                         builder.defaultInterceptorAdd(-1000, versions);
+                        if (parallel) builder.defaultInterceptorAdd(scheduler);
                     }).build();
             try {
                 engine.prompt("Read and update the file.").session(InMemoryAgentSession.of("session-a")).call();
@@ -117,6 +132,7 @@ class SessionFileVersionsIntegrationTest {
             assertEquals(5, requests.get());
         } finally {
             server.stop(0);
+            scheduler.close();
         }
     }
 

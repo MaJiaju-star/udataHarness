@@ -116,12 +116,14 @@ public final class BoundedGlobTool extends AbsTalent {
         Files.walkFileTree(target, new SimpleFileVisitor<Path>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+                com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
                 return access.hiddenOrDenied(workPath, policyRoot, dir)
                         ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
             }
 
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
                 if (attrs.isDirectory() || access.hiddenOrDenied(workPath, policyRoot, file)) {
                     return FileVisitResult.CONTINUE;
                 }

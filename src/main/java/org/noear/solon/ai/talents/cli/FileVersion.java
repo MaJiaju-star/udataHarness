@@ -59,7 +59,10 @@ final class FileVersion {
         byte[] buffer = new byte[8192];
         try (InputStream stream = Files.newInputStream(path)) {
             int count;
-            while ((count = stream.read(buffer)) != -1) digest.update(buffer, 0, count);
+            while ((count = stream.read(buffer)) != -1) {
+                com.udata.harness.common.support.ParallelToolExecution.checkInterrupted();
+                digest.update(buffer, 0, count);
+            }
         }
         return hex(digest.digest());
     }
